@@ -55,9 +55,9 @@ class TypoScript
      *
      * @param array $data
      * @param array $path
-     * @return array|null
+     * @return mixed
      */
-    protected function getValue(array $data, array $path): array|null
+    protected function getValue(array $data, array $path): mixed
     {
         $found = true;
         

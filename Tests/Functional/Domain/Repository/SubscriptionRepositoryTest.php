@@ -13,6 +13,7 @@ final class SubscriptionRepositoryTest extends FunctionalTestCase
     protected array $coreExtensionsToLoad = ['extbase', 'fluid'];
 
     protected array $testExtensionsToLoad = [
+        'typo3conf/ext/tt_address',
         'typo3conf/ext/newsletter_subscribe',
     ];
 
@@ -23,8 +24,22 @@ final class SubscriptionRepositoryTest extends FunctionalTestCase
         parent::setUp();
         $this->importCSVDataSet(__DIR__ . '/../../Fixtures/pages.csv');
         $this->importCSVDataSet(__DIR__ . '/../../Fixtures/tt_address.csv');
+        $this->setRelativeCrdates();
 
         $this->subject = $this->get(SubscriptionRepository::class);
+    }
+
+    /**
+     * The CSV fixture ships placeholder crdate values; "old" vs. "recent" only
+     * makes sense relative to the time the test actually runs.
+     */
+    private function setRelativeCrdates(): void
+    {
+        $connection = $this->getConnectionPool()->getConnectionForTable('tt_address');
+        $connection->update('tt_address', ['crdate' => time() - 3600], ['uid' => 1]);
+        $connection->update('tt_address', ['crdate' => time() - 3600], ['uid' => 2]);
+        $connection->update('tt_address', ['crdate' => time() - 86400 * 90], ['uid' => 3]);
+        $connection->update('tt_address', ['crdate' => time() - 3600], ['uid' => 4]);
     }
 
     #[Test]

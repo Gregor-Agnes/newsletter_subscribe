@@ -1,2 +1,9 @@
 .idea
 /node_modules/
+
+# local ddev test environment used to run Tests/ against a throwaway TYPO3 instance
+/.ddev/
+/vendor/
+/public/
+/composer.lock
+.phpunit.result.cache

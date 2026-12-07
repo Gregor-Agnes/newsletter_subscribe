@@ -14,7 +14,7 @@ final class ContainsViewHelperTest extends UnitTestCase
     #[Test]
     public function verdictIsTrueWhenArrayHaystackContainsNeedle(): void
     {
-        $renderingContext = $this->createMock(RenderingContextInterface::class);
+        $renderingContext = $this->createStub(RenderingContextInterface::class);
 
         self::assertTrue(
             ContainsViewHelper::verdict(
@@ -27,7 +27,7 @@ final class ContainsViewHelperTest extends UnitTestCase
     #[Test]
     public function verdictIsFalseWhenArrayHaystackDoesNotContainNeedle(): void
     {
-        $renderingContext = $this->createMock(RenderingContextInterface::class);
+        $renderingContext = $this->createStub(RenderingContextInterface::class);
 
         self::assertFalse(
             ContainsViewHelper::verdict(
@@ -40,7 +40,7 @@ final class ContainsViewHelperTest extends UnitTestCase
     #[Test]
     public function verdictIsTrueWhenStringHaystackContainsNeedle(): void
     {
-        $renderingContext = $this->createMock(RenderingContextInterface::class);
+        $renderingContext = $this->createStub(RenderingContextInterface::class);
 
         self::assertTrue(
             ContainsViewHelper::verdict(
@@ -53,7 +53,7 @@ final class ContainsViewHelperTest extends UnitTestCase
     #[Test]
     public function verdictIsFalseForEmptyHaystack(): void
     {
-        $renderingContext = $this->createMock(RenderingContextInterface::class);
+        $renderingContext = $this->createStub(RenderingContextInterface::class);
 
         self::assertFalse(
             ContainsViewHelper::verdict(

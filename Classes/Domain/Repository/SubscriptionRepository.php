@@ -35,6 +35,7 @@ class SubscriptionRepository extends Repository
     public function findOneByEmail(string $email, bool $respectEnableFields = true): ?Subscription
     {
         $query = $this->createQuery();
+        $query->getQuerySettings()->setRespectStoragePage(false);
         $query->getQuerySettings()->setRespectSysLanguage(false);
         $query->getQuerySettings()->setIgnoreEnableFields(!$respectEnableFields);
 
@@ -53,6 +54,8 @@ class SubscriptionRepository extends Repository
     public function findOldUnvalidated(int $days, string $pids): QueryResultInterface
     {
         $query = $this->createQuery();
+        $query->getQuerySettings()->setRespectStoragePage(false);
+        $query->getQuerySettings()->setIgnoreEnableFields(true);
         $query->matching(
             $query->logicalAnd(
                 $query->lessThan('crdate', time() - 86400 * $days),
