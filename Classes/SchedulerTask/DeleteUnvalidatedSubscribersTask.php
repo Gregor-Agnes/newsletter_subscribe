@@ -10,12 +10,10 @@ use Zwo3\NewsletterSubscribe\Utility\DeleteUnvalidatedSubscribers;
 
 class DeleteUnvalidatedSubscribersTask extends AbstractTask
 {
-    /** @var int  */
-    public int $days;
-    
-    /** @var int|string  */
-    public int|string $pids;
-    
+    public int $days = 60;
+
+    public string $pids = '';
+
     public function execute(): bool
     {
         BackendSimulation::runWithSimulateBackend(function () {

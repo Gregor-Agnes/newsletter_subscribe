@@ -1,0 +1,6 @@
+"tt_address"
+,"uid","pid","deleted","hidden","email","first_name","last_name","gender","crdate","tstamp","subscription_hash","last_hit","hit_number","data_protection_accepted"
+,1,1,0,0,"confirmed@example.org","Erika","Confirmed","f",1700000000,1700000000,"confirmed-hash",0,0,1
+,2,1,0,1,"pending@example.org","Max","Pending","m",1700000000,1700000000,"pending-hash",0,0,1
+,3,1,0,1,"old@example.org","Old","Unconfirmed","m",100000,100000,"old-hash",0,0,1
+,4,1,1,0,"deleted@example.org","Deleted","Entry","v",1700000000,1700000000,"deleted-hash",0,0,1

@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace Zwo3\NewsletterSubscribe\Command;
 
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
@@ -49,7 +48,7 @@ class FillsubscriptionhashCommand extends Command
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable($table);
         
         while ($row = $rowIterator->fetchAssociative()) {
-            $subscriptionHash = hash('sha256', $row['email'] . $row['crdate'] ?: $row['tstamp'] . random_bytes(32));
+            $subscriptionHash = hash('sha256', $row['email'] . ($row['crdate'] ?: $row['tstamp']) . random_bytes(32));
             $queryBuilder
                 ->update($table)
                 ->where(

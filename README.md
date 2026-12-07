@@ -1,6 +1,6 @@
 # Newsletter Subscribe for TYPO3
 
-* Subcribe and unsubscribe for newsletters for TYPO3 >= 9.5
+* Subscribe and unsubscribe for newsletters for TYPO3 13.4 LTS and 14.4
 * Depends on tt_address
 * Scheduler task to delete unconfirmed subscribers after a while (since v3.1.0)
 
@@ -200,12 +200,33 @@ routeEnhancers:
 
 ## Scheduler Tasks / Console Commands
 
-There are scheduler tasks / console commands available (TYPO3 v10 only) to fill empty database fields in `tt_address`:
+There are scheduler tasks / console commands available to fill empty database fields in `tt_address`:
 
 - `newslettersubscribe:fillsalutation`  
   Updates the salutation field based on the sys_language_uid and gender fields of the tt_address records. The salutation can be configured via TypoScript.
 - `newslettersubscribe:fillsubscriptionhash`  
   Updates the subscription_hash field. This is especially handy if there are subscriptions added manually in the TYPO3 backend or you have legacy data in tt_address. The subscription_hash is necessary for the unsubscribe link in direct_mail to work.
+
+## Testing
+
+Unit and functional tests (TYPO3 Testing Framework) live in `Tests/`. Run them locally (e.g. inside `ddev ssh`):
+
+```
+composer install
+composer test:unit
+composer test:functional
+```
+
+Functional tests need a reachable database, configured via the `typo3DatabaseDriver`/`-Host`/`-Name`/`-Username`/`-Password` environment variables (see the TYPO3 Testing Framework docs).
+
+To check compatibility with both supported TYPO3 versions locally, use the matrix helper script, which temporarily re-requires `typo3/cms-core` at the given version and runs the suite:
+
+```
+Build/Scripts/runTests.sh -t 13.4 -s all
+Build/Scripts/runTests.sh -t 14.4 -s all
+```
+
+This project is deployed manually via ssh/rsync; there is no CI/CD pipeline. The script above is for local/manual verification only.
 
 ***
 

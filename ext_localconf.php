@@ -10,22 +10,22 @@ ExtensionUtility::configurePlugin(
     'NewsletterSubscribe',
     'Subscribe',
     [
-        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showForm, createConfirmation, unsubscribe, undosubscribe, doConfirm, createUnsubscribeMail',
+        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showForm, createConfirmation, unsubscribe, doConfirm, createUnsubscribeMail',
     ],
     // non-cacheable actions
     [
-        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showForm, createConfirmation, unsubscribe, undosubscribe, doConfirm, createUnsubscribeMail',
+        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showForm, createConfirmation, unsubscribe, doConfirm, createUnsubscribeMail',
     ]
 );
 ExtensionUtility::configurePlugin(
     'NewsletterSubscribe',
     'Unsubscribe',
     [
-        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showUnsubscribeForm, unsubscribe, undosubscribe, createUnsubscribeMail',
+        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showUnsubscribeForm, unsubscribe, createUnsubscribeMail',
     ],
     // non-cacheable actions
     [
-        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showUnsubscribeForm, unsubscribe, undosubscribe, createUnsubscribeMail',
+        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showUnsubscribeForm, unsubscribe, createUnsubscribeMail',
     ]
 );
 

@@ -12,7 +12,7 @@ $EM_CONF['newsletter_subscribe'] = [
     'version' => '7.1.2',
     'constraints' => [
         'depends' => [
-            'typo3' => '12.4.00-13.4.99',
+            'typo3' => '13.4.0-14.4.99',
             'tt_address' => '8.0.0 - 9.99.99',
         ],
         'conflicts' => [
