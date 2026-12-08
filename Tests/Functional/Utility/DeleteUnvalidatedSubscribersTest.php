@@ -12,7 +12,7 @@ use Zwo3\NewsletterSubscribe\Utility\DeleteUnvalidatedSubscribers;
 
 final class DeleteUnvalidatedSubscribersTest extends FunctionalTestCase
 {
-    protected array $coreExtensionsToLoad = ['extbase', 'fluid'];
+    protected array $coreExtensionsToLoad = ['extbase', 'fluid', 'scheduler'];
 
     protected array $testExtensionsToLoad = [
         'typo3conf/ext/tt_address',

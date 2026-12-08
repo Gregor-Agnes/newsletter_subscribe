@@ -6,8 +6,7 @@ mod {
                 title = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_subscribe.name
                 description = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_subscribe.description
                 tt_content_defValues {
-                    CType = list
-                    list_type = newslettersubscribe_subscribe
+                    CType = newslettersubscribe_subscribe
                 }
             }
             unsubscribe {
@@ -15,8 +14,7 @@ mod {
                 title = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_unsubscribe.name
                 description = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_unsubscribe.description
                 tt_content_defValues {
-                    CType = list
-                    list_type = newslettersubscribe_unsubscribe
+                    CType = newslettersubscribe_unsubscribe
                 }
             }
         }

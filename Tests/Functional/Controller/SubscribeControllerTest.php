@@ -22,7 +22,7 @@ use Zwo3\NewsletterSubscribe\Domain\Repository\SubscriptionRepository;
 
 final class SubscribeControllerTest extends FunctionalTestCase
 {
-    protected array $coreExtensionsToLoad = ['extbase', 'fluid', 'frontend'];
+    protected array $coreExtensionsToLoad = ['extbase', 'fluid', 'frontend', 'scheduler'];
 
     protected array $testExtensionsToLoad = [
         'typo3conf/ext/tt_address',

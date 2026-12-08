@@ -1,6 +1,6 @@
 # Newsletter Subscribe for TYPO3
 
-* Subscribe and unsubscribe for newsletters for TYPO3 13.4 LTS and 14.4
+* Subscribe and unsubscribe for newsletters for TYPO3 13.4 LTS and 14.3
 * Depends on tt_address
 * Scheduler task to delete unconfirmed subscribers after a while (since v3.1.0)
 
@@ -223,7 +223,7 @@ To check compatibility with both supported TYPO3 versions locally, use the matri
 
 ```
 Build/Scripts/runTests.sh -t 13.4 -s all
-Build/Scripts/runTests.sh -t 14.4 -s all
+Build/Scripts/runTests.sh -t 14.3 -s all
 ```
 
 This project is deployed manually via ssh/rsync; there is no CI/CD pipeline. The script above is for local/manual verification only.

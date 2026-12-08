@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Zwo3\NewsletterSubscribe\Domain\Model;
 
-use TYPO3\CMS\Extbase\Annotation\Validate;
+use TYPO3\CMS\Extbase\Attribute\Validate;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 /**
@@ -20,21 +20,21 @@ class Subscription extends AbstractEntity
 
     protected string $lastName = '';
 
-    #[Validate(['validator' => 'RegularExpression', 'options' => ['regularExpression' => '/^[mfv ]$/']])]
+    #[Validate('RegularExpression', ['regularExpression' => '/^[mfv ]$/'])]
     protected string $gender = '';
 
     protected string $title = '';
 
     protected string $company = '';
 
-    #[Validate(['validator' => 'EmailAddress'])]
-    #[Validate(['validator' => 'NotEmpty'])]
+    #[Validate('EmailAddress')]
+    #[Validate('NotEmpty')]
     protected string $email = '';
 
-    #[Validate(['validator' => 'Boolean', 'options' => ['is' => true]])]
+    #[Validate('Boolean', ['is' => true])]
     protected bool $dataProtectionAccepted = false;
 
-    #[Validate(['validator' => 'Boolean'])]
+    #[Validate('Boolean')]
     protected bool $moduleSysDmailHtml = false;
 
     protected ?string $subscriptionHash = null;

@@ -5,5 +5,6 @@
 /.ddev/
 /vendor/
 /public/
+/var/
 /composer.lock
 .phpunit.result.cache

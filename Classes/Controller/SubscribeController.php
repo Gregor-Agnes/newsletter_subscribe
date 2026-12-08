@@ -28,7 +28,7 @@ use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\TypoScript\TypoScriptService;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Extbase\Annotation\IgnoreValidation;
+use TYPO3\CMS\Extbase\Attribute\IgnoreValidation;
 use TYPO3\CMS\Extbase\Http\ForwardResponse;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
@@ -183,8 +183,7 @@ class SubscribeController extends ActionController
     /**
      * @throws \Exception
      */
-    #[IgnoreValidation(['argumentName' => 'subscription'])]
-    public function showFormAction(?Subscription $subscription = null, ?bool $spambotFailed = null): ResponseInterface
+    public function showFormAction(#[IgnoreValidation] ?Subscription $subscription = null, ?bool $spambotFailed = null): ResponseInterface
     {
         $formProtection = $this->formProtectionFactory->createFromRequest($this->request);
         $formToken = $formProtection->generateToken(

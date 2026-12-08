@@ -4,12 +4,16 @@
 # Local test matrix runner for newsletter_subscribe.
 #
 # This project is deployed manually (ssh/rsync), there is no CI/CD pipeline.
-# This script exists purely so the TYPO3 13.4 / 14.4 compatibility claim can
+# This script exists purely so the TYPO3 13.4 / 14.3 compatibility claim can
 # be checked on a developer machine (or inside ddev) before a release.
+#
+# Uses `composer update --with` to resolve against a specific TYPO3 version
+# for this run only - composer.json itself (which allows both ^13.4 and
+# ^14.3) is never rewritten.
 #
 # Usage:
 #   Build/Scripts/runTests.sh -t 13.4 -s unit
-#   Build/Scripts/runTests.sh -t 14.4 -s functional
+#   Build/Scripts/runTests.sh -t 14.3 -s functional
 #   Build/Scripts/runTests.sh -t 13.4 -s all
 #
 # Requires: php, composer. Functional tests additionally need a reachable
@@ -28,7 +32,7 @@ while getopts "t:s:" option; do
         t) TYPO3_VERSION=${OPTARG} ;;
         s) SUITE=${OPTARG} ;;
         *)
-            echo "Usage: $0 -t <13.4|14.4> -s <unit|functional|all>"
+            echo "Usage: $0 -t <13.4|14.3> -s <unit|functional|all>"
             exit 1
             ;;
     esac
@@ -36,20 +40,19 @@ done
 
 case ${TYPO3_VERSION} in
     13.4) CORE_CONSTRAINT="^13.4" ;;
-    14.4) CORE_CONSTRAINT="^14.4" ;;
+    14.3) CORE_CONSTRAINT="^14.3" ;;
     *)
-        echo "Unsupported TYPO3 version '${TYPO3_VERSION}', use 13.4 or 14.4"
+        echo "Unsupported TYPO3 version '${TYPO3_VERSION}', use 13.4 or 14.3"
         exit 1
         ;;
 esac
 
-echo "==> Installing dependencies against typo3/cms-core ${CORE_CONSTRAINT}"
-composer require --no-update --no-interaction \
-    "typo3/cms-core:${CORE_CONSTRAINT}" \
-    "typo3/cms-extbase:${CORE_CONSTRAINT}" \
-    "typo3/cms-frontend:${CORE_CONSTRAINT}" \
-    "typo3/cms-scheduler:${CORE_CONSTRAINT}"
-composer update --no-interaction --prefer-dist
+echo "==> Resolving dependencies against typo3/cms-core ${CORE_CONSTRAINT} (composer.json stays untouched)"
+composer update --no-interaction --prefer-dist --with-all-dependencies \
+    --with "typo3/cms-core:${CORE_CONSTRAINT}" \
+    --with "typo3/cms-extbase:${CORE_CONSTRAINT}" \
+    --with "typo3/cms-frontend:${CORE_CONSTRAINT}" \
+    --with "typo3/cms-scheduler:${CORE_CONSTRAINT}"
 
 run_unit() {
     echo "==> Running unit tests against TYPO3 ${TYPO3_VERSION}"

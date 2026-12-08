@@ -5,6 +5,9 @@ use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 defined('TYPO3') || die();
 
+// $pluginType = CType is passed explicitly: the CType=list / list_type subtype
+// mechanism was removed in TYPO3 14 (see Configuration/TCA/Overrides/tt_content.php).
+// Both plugins are registered as proper CTypes on 13.4 and 14.3+ alike.
 ExtensionUtility::configurePlugin(
     'NewsletterSubscribe',
     'Subscribe',
@@ -14,7 +17,8 @@ ExtensionUtility::configurePlugin(
     // non-cacheable actions
     [
         \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showForm, createConfirmation, unsubscribe, doConfirm, createUnsubscribeMail',
-    ]
+    ],
+    ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 ExtensionUtility::configurePlugin(
     'NewsletterSubscribe',
@@ -25,7 +29,8 @@ ExtensionUtility::configurePlugin(
     // non-cacheable actions
     [
         \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showUnsubscribeForm, unsubscribe, createUnsubscribeMail',
-    ]
+    ],
+    ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 
 foreach ([

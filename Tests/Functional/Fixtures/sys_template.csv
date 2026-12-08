@@ -5,11 +5,8 @@ page.10 = CONTENT
 page.10.table = tt_content
 page.10.select.where = {#colPos} = 0
 page.10.select.orderBy = sorting
-tt_content.list = COA
-tt_content.list.20 = CASE
-tt_content.list.20.key.field = list_type
-tt_content.list.20.newslettersubscribe_subscribe = EXTBASEPLUGIN
-tt_content.list.20.newslettersubscribe_subscribe {
+tt_content.newslettersubscribe_subscribe = EXTBASEPLUGIN
+tt_content.newslettersubscribe_subscribe {
     extensionName = NewsletterSubscribe
     pluginName = Subscribe
 }"
