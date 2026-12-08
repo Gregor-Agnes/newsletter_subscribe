@@ -36,22 +36,22 @@ foreach ($newsletterSubscribePlugins as $cType => $plugin) {
             'group' => 'plugins',
         ],
         '
+            --palette--;;headers,
             pi_flexform,
             --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:appearance,
                 --palette--;;frames,
                 --palette--;;appearanceLinks,
-            --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:access,
-                --palette--;;hidden,
-                --palette--;;access,
+            --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:categories,
+                categories,
         ',
-        [
-            'columnsOverrides' => [
-                'pi_flexform' => [
-                    'config' => [
-                        'ds' => $plugin['flexform'],
-                    ],
-                ],
-            ],
-        ]
+        []
     );
+
+    // Die eigentliche FlexForm-Datenstruktur muss über addPiFlexFormValue() in der
+    // globalen Spalten-TCA registriert werden: FlexFormTools löst 'ds' beim Rendern
+    // des Formulars ausschließlich dort auf, 'columnsOverrides' wird dabei ignoriert
+    // (siehe Kommentar in FlexFormTools::parseDataStructureByIdentifier()). Da unsere
+    // Plugins eigene CTypes sind (list_type bleibt leer), muss der Pointer-Schlüssel
+    // per Wildcard "*,<CType>" statt "list_type,<CType>" registriert werden.
+    ExtensionManagementUtility::addPiFlexFormValue('*', $plugin['flexform'], $cType);
 }
