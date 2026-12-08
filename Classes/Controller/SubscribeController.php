@@ -605,18 +605,23 @@ class SubscribeController extends ActionController
         ?array $replyTo = null
     ): bool {
         $templatePaths = new TemplatePaths();
-        
+        $templatePaths->setPartialRootPaths(
+            [GeneralUtility::getFileAbsFileName('EXT:newsletter_subscribe/Resources/Private/Partials/')]
+        );
+
+        // use TYPO3's own mail layout (SystemEmail) instead of the extension's bare templates;
+        // kept opt-in, as enabling it changes the look of mails on existing installations
+        $mailTemplateRootPath = ($this->settings['mailUseTypo3StandardTemplate'] ?? false)
+            ? GeneralUtility::getFileAbsFileName('EXT:newsletter_subscribe/Resources/Private/Templates/MailStandard/')
+            : GeneralUtility::getFileAbsFileName($this->settings['mailTemplateRootPath']);
+
         if (mb_stripos($templateName, 'admin') !== false) {
             // Admin Mail, no translation possible and necessary
-            $templatePaths->setTemplateRootPaths(
-                [GeneralUtility::getFileAbsFileName($this->settings['mailTemplateRootPath'])]
-            );
+            $templatePaths->setTemplateRootPaths([$mailTemplateRootPath]);
         } else {
             // User Mails
             $twoLetterIsoCode = $this->prepareTwoLetterIsoCode();
-            $templatePaths->setTemplateRootPaths(
-                [GeneralUtility::getFileAbsFileName($this->settings['mailTemplateRootPath'] . $twoLetterIsoCode . '/')]
-            );
+            $templatePaths->setTemplateRootPaths([$mailTemplateRootPath . $twoLetterIsoCode . '/']);
         }
         $templatePaths->setLayoutRootPaths([$this->settings['mailLayoutRootPath'] . '/']);
         

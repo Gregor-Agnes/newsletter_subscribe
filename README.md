@@ -185,6 +185,14 @@ string
 
 EXT:core/Resources/Private/Layouts/
 
+mailUseTypo3StandardTemplate
+
+whether TYPO3's standard mail template/layout (`SystemEmail`, as configured in the installation under `mailLayoutRootPath`) should be used to wrap the extension's mail texts, instead of the extension's own bare templates. Changes the look of subscription mails, so it defaults to the previous behaviour; enable it to get TYPO3's standard mail look (header, footer, dark mode, ...) instead.
+
+bool
+
+0
+
 overrideFlexformSettingsIfEmpty
 
 Fields, which should be overridden from typosrcipt if left blank in the flexform (like in tx_news, thx to Georg Ringer!).
