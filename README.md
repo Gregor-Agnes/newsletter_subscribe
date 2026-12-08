@@ -10,6 +10,20 @@
 * Provides a plugin to double optin unsubscribe
 * Provides field in tt_address to generate unsubscribe link in direct_mail mailings
 
+## Breaking: TYPO3 14 support
+
+Support for TYPO3 12.4 was dropped; 13.4 LTS and 14.3 LTS are supported instead.
+
+TYPO3 14 removed the `list_type` plugin subtype mechanism entirely. Both plugins are now
+registered as proper `CType`s (`newslettersubscribe_subscribe` / `newslettersubscribe_unsubscribe`)
+instead of `CType=list` with a `list_type` subtype - this is the TYPO3-recommended approach and
+has been available since TYPO3 12/13 already.
+
+If you already have this extension's plugins placed on pages, an **Upgrade Wizard** ("Migrate
+'Newsletter Subscribe' plugins to content elements.") runs once in the Install Tool and migrates
+existing `tt_content` records (and `be_groups` permissions referencing the old `list_type`)
+automatically. No manual action is needed beyond running the upgrade wizard as usual.
+
 ## Breaking in 5.0
 
 * If you use the default templates and styles you have to add the class `form-input` to input fields and `form-checkbox` to the checkboxes. Ther former approach overrode the appearance of every checkbox on pages, where the static template of this extension was included.
