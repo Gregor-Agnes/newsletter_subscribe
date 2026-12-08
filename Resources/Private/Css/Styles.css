@@ -1,4 +1,6 @@
-@import "tailwindcss/base.css";
-@import "tailwindcss/components.css";
-@import "tailwindcss/utilities.css";
+@config "../../../tailwind.config.js";
+
+/* preflight (Tailwinds Reset-Styles) bleibt bewusst aussen vor, siehe vorheriges corePlugins.preflight=false */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 

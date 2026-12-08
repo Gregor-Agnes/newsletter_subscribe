@@ -1,8 +1,4 @@
 module.exports = {
-	corePlugins: {
-		preflight: false,
-	},
-	important: false,
 	content: [
 		"./Resources/Private/**/*.{html,js}"
 	],
