@@ -36,7 +36,23 @@ The form template can be fully replaced via `plugin.tx_newsletter_subscribe.view
 
 -   Install via extension manager or
 -   Install via composer
--   Include static template
+-   Include the TypoScript, either
+    -   as site set (TYPO3 13.1+, recommended for new installations): add `zwo3/newsletter-subscribe` to the `dependencies` of your site configuration, see [Site set](#site-set), or
+    -   as static template "Subscribe" in your TypoScript template (the classic way, still fully supported)
+
+### Site set
+
+The extension ships the site set `zwo3/newsletter-subscribe`. It contains the TypoScript setup and constants (the same files the static template uses) and, from TYPO3 14.1 on, the [route enhancer](#route-enhancer-for-nicer-links-in-subscriber-mails). Add it in the site configuration (`config/sites/<site>/config.yaml`) or via *Site Management > Sites > Edit > Sets*:
+
+```yaml
+dependencies:
+  - zwo3/newsletter-subscribe
+```
+
+-   The static template keeps working. Installations that include it need no changes. Including both set and static template is harmless (the same configuration is loaded twice), but not necessary.
+-   Constants can be set as before in the constant editor / the constants of your TypoScript template.
+-   If the root TypoScript template of your site has "Clear Constants" / "Clear Setup" enabled, TYPO3 discards everything loaded before it, including the TypoScript of site sets. In this case disable the clear flags or keep using the static template.
+-   The page TSconfig (new content element wizard entries) is not part of the set: TYPO3 loads `Configuration/page.tsconfig` of every installed extension globally, so it works with both approaches without further action.
 
 ## Configuration
 
@@ -63,11 +79,23 @@ The form template can be fully replaced via `plugin.tx_newsletter_subscribe.view
 | mailUseTypo3StandardTemplate | whether TYPO3's standard mail template/layout (`SystemEmail`, as configured in the installation under `mailLayoutRootPath`) should be used to wrap the extension's mail texts, instead of the extension's own bare templates. Changes the look of subscription mails, so it defaults to the previous behaviour; enable it to get TYPO3's standard mail look (header, footer, dark mode, ...) instead. | bool | 0 |
 | overrideFlexformSettingsIfEmpty | Fields, which should be overridden from typosrcipt if left blank in the flexform (like in tx_news, thx to Georg Ringer!). | string | adminEmail, adminName, subscribePageUid, mailTemplateRootPath, dataProtectionPage, adminName, showFields, newsletterName |
 
-## Site config (for nicer link in subscriber mails)
+## Route enhancer (for nicer links in subscriber mails)
+
+Without a route enhancer the confirm and unsubscribe links in subscriber mails and in direct_mail mailings (`/page/unsubscribe/<hash>/<uid>`) are not resolved and result in a 404.
+
+### TYPO3 14.1+: include the site set
+
+The [site set](#site-set) `zwo3/newsletter-subscribe` contains the route enhancer, so adding the set to the `dependencies` of your site configuration is all you need to do.
+
+The enhancer is registered as `NewsletterSubscribe`. Route enhancers of the site itself take precedence over those of a set, so a manually defined enhancer with the same identifier overrides the preset. If you configured the enhancer manually before (see below), remove it when switching to the set.
+
+### TYPO3 13.4: site config
+
+Site sets do not support route enhancers in TYPO3 13.4. Add the following to the site configuration (`config/sites/<site>/config.yaml`) instead (this is the same configuration the set contains):
 
 ```yaml
 routeEnhancers:
-  Subscribe:
+  NewsletterSubscribe:
     type: Extbase
     extension: NewsletterSubscribe
     plugin: Subscribe

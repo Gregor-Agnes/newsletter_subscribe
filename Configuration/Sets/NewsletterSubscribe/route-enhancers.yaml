@@ -1,0 +1,21 @@
+routeEnhancers:
+  NewsletterSubscribe:
+    type: Extbase
+    extension: NewsletterSubscribe
+    plugin: Subscribe
+    routes:
+      -
+        routePath: '/confirm/create'
+        _controller: 'Subscribe::createConfirmation'
+      -
+        routePath: '/confirm/{confirm}/{uid}'
+        _controller: 'Subscribe::doConfirm'
+        _arguments:
+          confirm: subscriptionHash
+          uid: uid
+      -
+        routePath: '/unsubscribe/{unsubscribe}/{uid}'
+        _controller: 'Subscribe::unsubscribe'
+        _arguments:
+          unsubscribe: subscriptionHash
+          uid: uid
