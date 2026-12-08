@@ -23,6 +23,15 @@ If you already have this extension's plugins placed on pages, an **Upgrade Wizar
 
 -   If you use the default templates and styles you have to add the class `form-input` to input fields and `form-checkbox` to the checkboxes. The former approach overrode the appearance of every checkbox on pages where the static template of this extension was included.
 
+## Using custom templates
+
+The form template can be fully replaced via `plugin.tx_newsletter_subscribe.view.templateRootPath` (resp. `partialRootPath` / `layoutRootPath`). The default template lives at [Resources/Private/Templates/Subscribe/ShowForm.html](Resources/Private/Templates/Subscribe/ShowForm.html) and is intentionally minimal — if you copy it instead of extending it, make sure to keep the following parts, otherwise form submission and the spambot protection will break:
+
+-   A `<button type="submit">` (resp. `<f:form.button type="submit">`), otherwise the form cannot be submitted. The default template uses `id="NewsletterSubscribeSubmit"` — this id is used by [Resources/Private/JavaScript/NewsletterSubscribe.js](Resources/Private/JavaScript/NewsletterSubscribe.js) as an anchor to insert the "I am not a spambot" checkbox right before it. If the button or the id is missing, the script logs an error and the checkbox does not appear.
+-   The `<div id="iAmNotASpamBotContainer" ...>` element with its `data-*` attributes, which the JavaScript uses to read the translations and the expected value for the spambot checkbox.
+-   The hidden field `<input type="hidden" name="formToken" ...>`.
+-   `<f:form object="{subscription}" ...>` wrapping the whole form, since the fields are bound via the `subscription` object.
+
 ## Install
 
 -   Install via extension manager or
@@ -31,175 +40,28 @@ If you already have this extension's plugins placed on pages, an **Upgrade Wizar
 
 ## Configuration
 
-Parameter
-
-Description
-
-Type, Validation
-
-Default
-
-dataProtectionPage
-
-Uid of page with information about the data protection policy
-
-integer
-
-1
-
-adminEmail
-
-Email address in admin notification mails
-
-string, email, mandatory
-
-admin.name@domain.tld
-
-adminName
-
-Name in admin notification mails
-
-string
-
-Your admin name
-
-senderEmail
-
-Email address in confirmation mails
-
-string, email, mandatory
-
-noreply@domain.tld
-
-senderName
-
-Name in confirmation mails
-
-string
-
-Your sender name
-
-newsletterName
-
-Title of the newsletter / subscription list
-
-string
-
-Newsletter
-
-showFields
-
-Additional fields to show in subscription form (gender,firstName,lastName,company).  
-email and dataProtection are always shown.
-
-string
-
-null
-
-subscribePageUid
-
-Uid of page with subscription form. Used for links in templates and mails.
-
-string
-
-null
-
-useSimpleSpamPrevention  
-(Extension Configuration)
-
-whether there should be a simple spam preventition using javascript and session (with **session cookie**)
-
-bool
-
-1
-
-spamTimeout
-
-time in seconds to wait before form gets rendered again if spam check fails
-
-int
-
-5
-
-useHCaptcha
-
-whether hCaptcha (https://www.hcaptcha.com/) should be used, needs further configuration
-
-bool
-
-0
-
-hCaptchaSiteKey
-
-hCaptcha site key, only if hCaptcha is used
-
-string
-
-10000000-ffff-ffff-ffff-000000000001
-
-hCaptchaSecretKey
-
-hCaptcha secret key, only if hCaptcha is used
-
-string
-
-0x0000000000000000000000000000000000000000
-
-sendAdminInfo
-
-whether the admin should get an info mail on every confirmation
-
-bool
-
-0
-
-sendPageNotFoundOnInvalidConfirmation
-
-whether a 404 is thrown, when an invilid confirmation link is clicked. Otherwise a hint is shown (already confirmed?). This option is new in 6.1
-
-bool
-
-1
-
-multipleConfirmation
-
-allow processing confirmation links without checking if the subscription is already confirmed. This option is new in 7.1.0
-
-bool
-
-1
-
-mailTemplateRootPath
-
-path to the mail templates, root for different languages (e.g. en, de, dk)
-
-string
-
-EXT:newsletter_subscribe/Resources/Private/Templates/Mail/
-
-mailLayoutRootPath
-
-path to the mail layouts used from the templates
-
-string
-
-EXT:core/Resources/Private/Layouts/
-
-mailUseTypo3StandardTemplate
-
-whether TYPO3's standard mail template/layout (`SystemEmail`, as configured in the installation under `mailLayoutRootPath`) should be used to wrap the extension's mail texts, instead of the extension's own bare templates. Changes the look of subscription mails, so it defaults to the previous behaviour; enable it to get TYPO3's standard mail look (header, footer, dark mode, ...) instead.
-
-bool
-
-0
-
-overrideFlexformSettingsIfEmpty
-
-Fields, which should be overridden from typosrcipt if left blank in the flexform (like in tx_news, thx to Georg Ringer!).
-
-string
-
-adminEmail, adminName, subscribePageUid, mailTemplateRootPath, dataProtectionPage, adminName, showFields, newsletterName
+| Parameter | Description | Type, Validation | Default |
+| --- | --- | --- | --- |
+| dataProtectionPage | Uid of page with information about the data protection policy | integer | 1 |
+| adminEmail | Email address in admin notification mails | string, email, mandatory | admin.name@domain.tld |
+| adminName | Name in admin notification mails | string | Your admin name |
+| senderEmail | Email address in confirmation mails | string, email, mandatory | noreply@domain.tld |
+| senderName | Name in confirmation mails | string | Your sender name |
+| newsletterName | Title of the newsletter / subscription list | string | Newsletter |
+| showFields | Additional fields to show in subscription form (gender,firstName,lastName,company). email and dataProtection are always shown. | string | null |
+| subscribePageUid | Uid of page with subscription form. Used for links in templates and mails. | string | null |
+| useSimpleSpamPrevention (Extension Configuration) | whether there should be a simple spam preventition using javascript and session (with **session cookie**) | bool | 1 |
+| spamTimeout | time in seconds to wait before form gets rendered again if spam check fails | int | 5 |
+| useHCaptcha | whether hCaptcha (https://www.hcaptcha.com/) should be used, needs further configuration | bool | 0 |
+| hCaptchaSiteKey | hCaptcha site key, only if hCaptcha is used | string | 10000000-ffff-ffff-ffff-000000000001 |
+| hCaptchaSecretKey | hCaptcha secret key, only if hCaptcha is used | string | 0x0000000000000000000000000000000000000000 |
+| sendAdminInfo | whether the admin should get an info mail on every confirmation | bool | 0 |
+| sendPageNotFoundOnInvalidConfirmation | whether a 404 is thrown, when an invilid confirmation link is clicked. Otherwise a hint is shown (already confirmed?). This option is new in 6.1 | bool | 1 |
+| multipleConfirmation | allow processing confirmation links without checking if the subscription is already confirmed. This option is new in 7.1.0 | bool | 1 |
+| mailTemplateRootPath | path to the mail templates, root for different languages (e.g. en, de, dk) | string | EXT:newsletter_subscribe/Resources/Private/Templates/Mail/ |
+| mailLayoutRootPath | path to the mail layouts used from the templates | string | EXT:core/Resources/Private/Layouts/ |
+| mailUseTypo3StandardTemplate | whether TYPO3's standard mail template/layout (`SystemEmail`, as configured in the installation under `mailLayoutRootPath`) should be used to wrap the extension's mail texts, instead of the extension's own bare templates. Changes the look of subscription mails, so it defaults to the previous behaviour; enable it to get TYPO3's standard mail look (header, footer, dark mode, ...) instead. | bool | 0 |
+| overrideFlexformSettingsIfEmpty | Fields, which should be overridden from typosrcipt if left blank in the flexform (like in tx_news, thx to Georg Ringer!). | string | adminEmail, adminName, subscribePageUid, mailTemplateRootPath, dataProtectionPage, adminName, showFields, newsletterName |
 
 ## Site config (for nicer link in subscriber mails)
 
