@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace Zwo3\NewsletterSubscribe\Command;
 
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
@@ -88,9 +87,7 @@ class FillsalutationCommand extends Command
                     $queryBuilder->expr()->isNull('salutation')
                 )
             )
-            //->setMaxResults(10)
             ->orderBy('uid', 'asc');
-        //$io->writeln($queryBuilder->getSQL());
         $rowIterator = $queryBuilder->executeQuery();
         
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable($table);
@@ -104,14 +101,13 @@ class FillsalutationCommand extends Command
                     $salutation .= !empty($row['title']) ? ' '.$row['title'] : '';
                     $salutation .= ' '.$row['last_name'];
                 }
-                //$io->writeln($salutation);
                 $queryBuilder
                     ->update($table)
                     ->where(
                         $queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($row['uid'], Connection::PARAM_INT))
                     )
                     ->set('salutation', $salutation)
-                    ->executeQuery();
+                    ->executeStatement();
                 $counter++;
             }
         }

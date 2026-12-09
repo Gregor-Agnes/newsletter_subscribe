@@ -1,0 +1,12 @@
+<p>Email: {subscription.email}</p>
+
+<p>
+  <f:variable name="genders" value="{f: 'Mrs', m: 'Mr', v: 'various'}" />
+
+  Saluation: <f:if condition="{subscription.gender}">
+  {genders.{subscription.gender}}
+</f:if><br>
+  Firstname: {subscription.firstName}<br>
+  Lastname: {subscription.lastName}<br>
+  Company / Institution: {subscription.company}<br>
+</p>

@@ -4,39 +4,21 @@
     "description": "",
     "private": true,
     "scripts": {
-        "start-newsletter_subscribe": "encore dev-server --config-name newsletter_subscribe",
-        "build-newsletter_subscribe": "encore production --config-name newsletter_subscribe"
+        "dev": "vite build --watch --mode development",
+        "build": "vite build"
     },
     "keywords": [],
     "engines": {
         "npm": ">=8.11.0",
-        "node": ">=18.0.0"
+        "node": "^20.19.0 || >=22.12.0"
     },
     "author": "",
     "license": "ISC",
     "devDependencies": {
-        "@symfony/webpack-encore": "^1.6.1",
-        "@tailwindcss/forms": "^0.5.3",
-        "autoprefixer": "^10.4.4",
-        "file-loader": "^6.2.0",
-        "filemanager-webpack-plugin": "^7.0.0",
-        "html-webpack-plugin": "^5.3.1",
-        "postcss": "^8.4.12",
-        "postcss-hexrgba": "^2.0.1",
-        "postcss-import": "^14.1.0",
-        "postcss-loader": "^6.2.1",
-        "tailwindcss": "^3.0.23",
-        "webpack-notifier": "^1.6.0"
-    },
-    "dependencies": {
-        "core-js": "^3.12.1",
-        "cross-env": "^7.0.3",
-        "smoothscroll-polyfill": "^0.4.4"
-    },
-    "browserslist": [
-        "last 2 version",
-        "not dead",
-        "> 2% in DE",
-        "not ie >= 0"
-    ]
+        "@tailwindcss/forms": "^0.5.11",
+        "@tailwindcss/vite": "^4.3.5",
+        "tailwindcss": "^4.3.5",
+        "vite": "^8.4.2",
+        "vite-plugin-static-copy": "^4.1.1"
+    }
 }

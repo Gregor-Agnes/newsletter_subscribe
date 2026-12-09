@@ -1,62 +1,36 @@
 <?php
 declare(strict_types=1);
 
-use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 defined('TYPO3') || die();
 
+// $pluginType = CType is passed explicitly: the CType=list / list_type subtype
+// mechanism was removed in TYPO3 14 (see Configuration/TCA/Overrides/tt_content.php).
+// Both plugins are registered as proper CTypes on 13.4 and 14.3+ alike.
 ExtensionUtility::configurePlugin(
     'NewsletterSubscribe',
     'Subscribe',
     [
-        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showForm, createConfirmation, unsubscribe, undosubscribe, doConfirm, createUnsubscribeMail',
+        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showForm, createConfirmation, unsubscribe, doConfirm, createUnsubscribeMail',
     ],
     // non-cacheable actions
     [
-        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showForm, createConfirmation, unsubscribe, undosubscribe, doConfirm, createUnsubscribeMail',
-    ]
+        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showForm, createConfirmation, unsubscribe, doConfirm, createUnsubscribeMail',
+    ],
+    ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 ExtensionUtility::configurePlugin(
     'NewsletterSubscribe',
     'Unsubscribe',
     [
-        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showUnsubscribeForm, unsubscribe, undosubscribe, createUnsubscribeMail',
+        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showUnsubscribeForm, unsubscribe, createUnsubscribeMail',
     ],
     // non-cacheable actions
     [
-        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showUnsubscribeForm, unsubscribe, undosubscribe, createUnsubscribeMail',
-    ]
-);
-
-// wizards
-ExtensionManagementUtility::addPageTSConfig(
-    'mod {
-                wizards.newContentElement.wizardItems.plugins {
-                    elements {
-                        subscribe {
-                            iconIdentifier = zwo3_newslettersubscribe-plugin-subscribe
-                            title = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_subscribe.name
-                            description = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_subscribe.description
-                            tt_content_defValues {
-                                CType = list
-                                list_type = newslettersubscribe_subscribe
-                            }
-                        }
-                        unsubscribe {
-                            iconIdentifier = zwo3_newslettersubscribe-plugin-unsubscribe
-                            title = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_unsubscribe.name
-                            description = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_unsubscribe.description
-                            tt_content_defValues {
-                                CType = list
-                                list_type = newslettersubscribe_unsubscribe
-                            }
-                        }
-                    }
-
-                    show = *
-                }
-            }'
+        \Zwo3\NewsletterSubscribe\Controller\SubscribeController::class => 'showUnsubscribeForm, unsubscribe, createUnsubscribeMail',
+    ],
+    ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 
 foreach ([

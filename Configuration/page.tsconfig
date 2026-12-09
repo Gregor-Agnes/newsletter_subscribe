@@ -1,0 +1,24 @@
+mod {
+    wizards.newContentElement.wizardItems.plugins {
+        elements {
+            subscribe {
+                iconIdentifier = zwo3_newslettersubscribe-plugin-subscribe
+                title = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_subscribe.name
+                description = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_subscribe.description
+                tt_content_defValues {
+                    CType = newslettersubscribe_subscribe
+                }
+            }
+            unsubscribe {
+                iconIdentifier = zwo3_newslettersubscribe-plugin-unsubscribe
+                title = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_unsubscribe.name
+                description = LLL:EXT:newsletter_subscribe/Resources/Private/Language/locallang_db.xlf:tx_zwo3_newslettersubscribe_unsubscribe.description
+                tt_content_defValues {
+                    CType = newslettersubscribe_unsubscribe
+                }
+            }
+        }
+
+        show = *
+    }
+}

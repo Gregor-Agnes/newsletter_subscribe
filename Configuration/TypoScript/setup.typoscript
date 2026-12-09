@@ -24,11 +24,8 @@ plugin {
 		}
 
 		persistence {
-			#overides the settings in the plugin form, if used
-			#storagePid = 23
-			classes {
-				Zwo3\Subscribe\Domain\Model\Subscription.newRecordStoragePid = 175
-			}
+			# set storagePid to the page uid that should hold tt_address records created by this plugin,
+			# e.g. storagePid = 23
 		}
 
 		settings {
@@ -65,6 +62,7 @@ plugin {
 
 			mailTemplateRootPath = EXT:newsletter_subscribe/Resources/Private/Templates/Mail/
 			mailLayoutRootPath = EXT:core/Resources/Private/Layouts/
+			mailUseTypo3StandardTemplate = {$plugin.tx_newslettersubscribe.settings.mailUseTypo3StandardTemplate}
 
 			dataProtectionPage = {$plugin.tx_newslettersubscribe.settings.dataProtectionPage}
 

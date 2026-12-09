@@ -1,0 +1,18 @@
+<f:if condition="{subscription.firstName} || {subscription.lastName}">
+  <p>Hallo {subscription.firstName} {subscription.lastName},</p>
+</f:if>
+
+<p>wir freuen uns, dass Sie den Newsletter abonnieren möchten.<br>Die Anmeldung ist fast geschafft:</p>
+
+<p>
+  Zur Bestätigung der Anmeldung klicken Sie bitte hier:<br>
+  <f:link.action style="display: inline-block; margin: 8px 0; background-color: #44474f; padding: 8px 16px; color: white; text-decoration: none;" absolute="1" pageUid="{settings.subscribePageUid}" action="doConfirm" controller="Subscribe" pluginName="Subscribe" extensionName="NewsletterSubscribe" arguments="{uid: subscription.uid, subscriptionHash: subscription.subscriptionHash}">Abonnement bestätigen</f:link.action>
+</p>
+
+<p>
+  Sie können den Newsletter jederzeit abbestellen, indem Sie auf den<br>
+  <f:link.action style="display: inline-block; margin: 8px 0; background-color: transparent; border: 1px solid #44474f; padding: 7px 15px; color: #44474f; text-decoration: none;" absolute="1" pageUid="{settings.subscribePageUid}" action="unsubscribe" controller="Subscribe" pluginName="Subscribe" extensionName="NewsletterSubscribe" arguments="{uid: subscription.uid, subscriptionHash: subscription.subscriptionHash}">„E-Mails abbestellen“-Link</f:link.action><br>
+  klicken.
+</p>
+
+<p>Herzliche Grüße,<br>Ihr Newsletter-Team</p>

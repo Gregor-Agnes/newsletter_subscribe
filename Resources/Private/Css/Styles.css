@@ -1,4 +1,16 @@
-@import "tailwindcss/base.css";
-@import "tailwindcss/components.css";
-@import "tailwindcss/utilities.css";
+@config "../../../tailwind.config.js";
+
+/*
+ * Layer-Reihenfolge explizit wie im Tailwind-Standard-Build (theme, base, components, utilities)
+ * deklarieren, auch wenn base/components hier leer bleiben. Sonst legt dieses CSS (meist zuerst
+ * im <head> geladen) nur "theme, utilities" fest; lädt danach ein Host-Theme mit vollem
+ * Tailwind-Build, werden dessen unbekannte Layer "base"/"components" laut CSS-Spec HINTER das
+ * bereits bekannte "utilities" angehängt - utilities verliert dann gegen base/components und
+ * Utility-Klassen wie .form-input oder .rounded werden von generischen Theme-Resets überschrieben.
+ */
+@layer theme, base, components, utilities;
+
+/* preflight (Tailwinds Reset-Styles) bleibt bewusst aussen vor, siehe vorheriges corePlugins.preflight=false */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 

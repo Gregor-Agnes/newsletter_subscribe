@@ -14,34 +14,27 @@ namespace Zwo3\NewsletterSubscribe\Controller;
  * Separate Funktion zur Kündigung  ohne Token, nur mit Action createUnsubscribeMail und E-Mail-Adresse erzeugt Mail mit Kündigungslink
  */
 
-use Doctrine\Common\Annotations\Annotation\IgnoreAnnotation;
 use Psr\Http\Message\ResponseInterface;
 use Random\RandomException;
 use Symfony\Component\Mime\Address;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\FormProtection\FormProtectionFactory;
 use TYPO3\CMS\Core\Http\ImmediateResponseException;
-use TYPO3\CMS\Core\Information\Typo3Version;
+use TYPO3\CMS\Core\Http\RequestFactory;
+use TYPO3\CMS\Core\Http\ServerRequestFactory;
 use TYPO3\CMS\Core\Mail\FluidEmail;
-use TYPO3\CMS\Core\Mail\Mailer;
 use TYPO3\CMS\Core\Mail\MailerInterface;
-use TYPO3\CMS\Core\Mail\MailMessage;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
+use TYPO3\CMS\Core\TypoScript\TypoScriptService;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Extbase\Annotation\IgnoreValidation;
-use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
-use TYPO3\CMS\Extbase\Event\Mvc\BeforeActionCallEvent;
+use TYPO3\CMS\Extbase\Attribute\IgnoreValidation;
 use TYPO3\CMS\Extbase\Http\ForwardResponse;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
-use TYPO3\CMS\Extbase\Mvc\Exception\StopActionException;
-use TYPO3\CMS\Extbase\Mvc\Exception\UnsupportedRequestTypeException;
 use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
 use TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException;
 use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
-use TYPO3\CMS\Extbase\Utility\DebuggerUtility;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
-use TYPO3\CMS\Fluid\View\StandaloneView;
 use TYPO3\CMS\Fluid\View\TemplatePaths;
 use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 use TYPO3\CMS\Frontend\Controller\ErrorController;
@@ -49,9 +42,7 @@ use TYPO3\CMS\Frontend\Page\PageAccessFailureReasons;
 use TYPO3Fluid\Fluid\View\Exception\InvalidTemplateResourceException;
 use Zwo3\NewsletterSubscribe\Domain\Model\Subscription;
 use Zwo3\NewsletterSubscribe\Domain\Repository\SubscriptionRepository;
-use Zwo3\NewsletterSubscribe\Event\SubscriptionCancelledEvent;
 use Zwo3\NewsletterSubscribe\Event\SubscriptionChangedEvent;
-use Zwo3\NewsletterSubscribe\Event\SubscriptionConfirmedEvent;
 use Zwo3\NewsletterSubscribe\Utility\TypoScript;
 
 /**
@@ -62,23 +53,13 @@ use Zwo3\NewsletterSubscribe\Utility\TypoScript;
 class SubscribeController extends ActionController
 {
     
-    /**
-     * @var PersistenceManager
-     */
-    protected $persistenceManager;
-    
-    /*
-     * @var SubscriptionRepository
-     */
-    private ?SubscriptionRepository $subscriptionRepository = null;
-    
-    /*
-     * @var FormProtectionFactory
-     */
-    private ?FormProtectionFactory $formProtectionFactory = null;
-    
-    /** @var FrontendUserAuthentication */
-    protected $frontendUser;
+    protected PersistenceManager $persistenceManager;
+
+    private SubscriptionRepository $subscriptionRepository;
+
+    private FormProtectionFactory $formProtectionFactory;
+
+    protected ?FrontendUserAuthentication $frontendUser = null;
     
     public function injectSubscriptionRepository(SubscriptionRepository $subscriptionRepository): void
     {
@@ -163,61 +144,46 @@ class SubscribeController extends ActionController
         $this->settings = $originalSettings;
     }
     
-    protected function getExtensionConfiguration(): array
-    {
-        return GeneralUtility::makeInstance(ExtensionConfiguration::class)
-            ->get('newsletter_subscribe');
-    }
-    
     protected function useSimpleSpamPrevention(): bool
     {
-        $backendConfiguration = $this->getExtensionConfiguration();
-        
         return (bool)($this->settings['useSimpleSpamPrevention'] ?? false);
     }
-    
+
     /**
      * @return bool TRUE if captcha was solved, otherwise false
      */
-    protected function hCaptchaValidation(): bool {
-        if (($this->request->getParsedBody()['h-captcha-response'] ?? false)) {
-            $data = [
-                'secret' => $this->settings['hCaptchaSecretKey'],
-                'response' => $this->request->getParsedBody()['h-captcha-response'] ?? $this->request->getQueryParams()['h-captcha-response'] ?? null
-            ];
-            $verify = curl_init();
-            curl_setopt($verify, CURLOPT_URL, "https://hcaptcha.com/siteverify");
-            curl_setopt($verify, CURLOPT_POST, true);
-            curl_setopt($verify, CURLOPT_POSTFIELDS, http_build_query($data));
-            curl_setopt($verify, CURLOPT_RETURNTRANSFER, true);
-            $response = curl_exec($verify);
-            // var_dump($response);
-            $responseData = json_decode($response);
-            if ($responseData->success) {
-                // your success code goes here
-                /*
-                $this->addFlashMessage(
-                    'Super, geschafft!',
-                    '',
-                    ContextualFeedbackSeverity::ERROR
-                );
-                */
-                return true;
-            } else {
-                return false;
-            }
-        } else {
+    protected function hCaptchaValidation(): bool
+    {
+        $captchaResponse = $this->request->getParsedBody()['h-captcha-response']
+            ?? $this->request->getQueryParams()['h-captcha-response']
+            ?? null;
+        if (!$captchaResponse) {
             return false;
         }
+
+        try {
+            $response = GeneralUtility::makeInstance(RequestFactory::class)->request(
+                'https://hcaptcha.com/siteverify',
+                'POST',
+                [
+                    'form_params' => [
+                        'secret' => $this->settings['hCaptchaSecretKey'] ?? '',
+                        'response' => $captchaResponse,
+                    ],
+                ]
+            );
+            $responseData = json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return (bool)($responseData['success'] ?? false);
     }
     
     /**
-     * @param null|Subscription $subscription
-     * @param bool $spambotFailed
      * @throws \Exception
-     * @IgnoreValidation("subscription"))
      */
-    public function showFormAction(Subscription $subscription = null, bool $spambotFailed = null): ResponseInterface
+    public function showFormAction(#[IgnoreValidation] ?Subscription $subscription = null, ?bool $spambotFailed = null): ResponseInterface
     {
         $formProtection = $this->formProtectionFactory->createFromRequest($this->request);
         $formToken = $formProtection->generateToken(
@@ -269,9 +235,6 @@ class SubscribeController extends ActionController
     }
 
     /**
-     * @param string $email
-     * @throws StopActionException
-     * @throws UnsupportedRequestTypeException
      * @throws IllegalObjectTypeException
      * @throws UnknownObjectException
      */
@@ -284,7 +247,7 @@ class SubscribeController extends ActionController
             'showUnsubscribeForm',
             $this->request->getAttribute('currentContentObject')->data['uid']
         )) {
-            $this->redirect('showUnsubscribeForm');
+            return $this->redirect('showUnsubscribeForm');
         }
 
         if ($this->settings['useHCaptcha'] ?? false) {
@@ -332,7 +295,7 @@ class SubscribeController extends ActionController
                 }
             }
         } else {
-            $this->redirect('showUnsubscribeForm', null, null, ['message' => 'E-Mail-Adresse nicht valide']);
+            return $this->redirect('showUnsubscribeForm', null, null, ['message' => 'E-Mail-Adresse nicht valide']);
         }
         
         $this->view->assignMultiple(compact('email'));
@@ -357,7 +320,7 @@ class SubscribeController extends ActionController
      * @throws IllegalObjectTypeException
      * @throws RandomException
      */
-    public function createConfirmationAction(Subscription $subscription = null): ResponseInterface
+    public function createConfirmationAction(?Subscription $subscription = null): ResponseInterface
     {
         if (!$subscription) {
             return $this->redirect('showForm');
@@ -419,11 +382,9 @@ class SubscribeController extends ActionController
                 );
             }
             
-            //$this->subscriptionRepository->update($existing);
-            
             $this->view->assignMultiple(['subscription' => $existing]);
         } else {
-            $subscription->setHidden(1);
+            $subscription->setHidden(true);
             if (ExtensionManagementUtility::isLoaded('direct_mail')) {
                 $subscription->setModuleSysDmailNewsletter(true);
                 $subscription->setModuleSysDmailHtml(true);
@@ -475,12 +436,11 @@ class SubscribeController extends ActionController
      */
     public function unsubscribeAction(?int $uid = null, ?string $subscriptionHash = null): ResponseInterface
     {
-        /** @var Subscription $subscription */
-        $subscription = $this->subscriptionRepository->findSubscriptionByUid($uid, false);
+        $subscription = $uid !== null ? $this->subscriptionRepository->findSubscriptionByUid($uid, false) : null;
         $success = false;
         $alreadySubscribed = false;
         if ($subscription) {
-            if ($subscriptionHash == $subscription->getSubscriptionHash()) {
+            if (hash_equals($subscription->getSubscriptionHash() ?? '', $subscriptionHash ?? '')) {
                 $this->subscriptionRepository->remove($subscription);
                 $success = true;
             } else {
@@ -493,7 +453,7 @@ class SubscribeController extends ActionController
             /** @var ErrorController $errorController */
             $errorController = GeneralUtility::makeInstance(ErrorController::class);
             $response = $errorController->pageNotFoundAction(
-                \TYPO3\CMS\Core\Http\ServerRequestFactory::fromGlobals(),
+                ServerRequestFactory::fromGlobals(),
                 'Page not found',
                 ['code' => PageAccessFailureReasons::PAGE_NOT_FOUND]
             );
@@ -520,19 +480,19 @@ class SubscribeController extends ActionController
      */
     public function doConfirmAction(?int $uid = null, ?string $subscriptionHash = null): ResponseInterface
     {
-        /** @var Subscription $subscription */
-        $subscription = $this->subscriptionRepository->findSubscriptionByUid($uid, false);
+        $subscription = $uid !== null ? $this->subscriptionRepository->findSubscriptionByUid($uid, false) : null;
         $alreadySubscribed = false;
         
         $success = false;
         if ($subscription) {
-            if ($subscriptionHash == $subscription->getSubscriptionHash() && $this->settings['multipleConfirmation']) {
-                $subscription->setHidden(0);
+            $hashMatches = hash_equals($subscription->getSubscriptionHash() ?? '', $subscriptionHash ?? '');
+            if ($hashMatches && $this->settings['multipleConfirmation']) {
+                $subscription->setHidden(false);
                 $this->subscriptionRepository->update($subscription);
                 $success = true;
             }
-            elseif ($subscriptionHash == $subscription->getSubscriptionHash() && $subscription->isHidden()) {
-                $subscription->setHidden(0);
+            elseif ($hashMatches && $subscription->isHidden()) {
+                $subscription->setHidden(false);
                 $this->subscriptionRepository->update($subscription);
                 $success = true;
             } else {
@@ -544,7 +504,7 @@ class SubscribeController extends ActionController
                     $errorController = GeneralUtility::makeInstance(ErrorController::class);
                     $response = $errorController
                         ->pageNotFoundAction(
-                            \TYPO3\CMS\Core\Http\ServerRequestFactory::fromGlobals(),
+                            ServerRequestFactory::fromGlobals(),
                             'Page not found',
                             ['code' => PageAccessFailureReasons::PAGE_NOT_FOUND]
                         );
@@ -557,7 +517,7 @@ class SubscribeController extends ActionController
             /** @var ErrorController $errorController */
             $errorController = GeneralUtility::makeInstance(ErrorController::class);
             $response = $errorController->pageNotFoundAction(
-                    \TYPO3\CMS\Core\Http\ServerRequestFactory::fromGlobals(),
+                    ServerRequestFactory::fromGlobals(),
                     'Page not found',
                     ['code' => PageAccessFailureReasons::PAGE_NOT_FOUND]
                 );
@@ -600,7 +560,7 @@ class SubscribeController extends ActionController
         }
     }
     
-    protected function addSalutation(&$subscription): void
+    protected function addSalutation(Subscription $subscription): void
     {
         if (isset($this->settings['addsalutation']) && $this->settings['addsalutation']) {
             $twoLetterIsoCode = $this->prepareTwoLetterIsoCode();
@@ -618,35 +578,13 @@ class SubscribeController extends ActionController
         }
     }
     
-    /**
-     * @return string
-     */
-    protected function getTwoLetterIsoCodeFromSiteConfig(): string
-    {
-        $site = $this->request->getAttribute('site');
-        $languageAspect = GeneralUtility::makeInstance(\TYPO3\CMS\Core\Context\Context::class)
-            ->getAspect('language');
-        $language = $site->getLanguageById($languageAspect->getId());
-        
-        return $language->getLocale()
-            ->getLanguageCode();
-    }
-    
-    /**
-     * @return string
-     */
     protected function prepareTwoLetterIsoCode(): string
     {
-        $typo3Version = GeneralUtility::makeInstance(Typo3Version::class);
-        $versionString = $typo3Version->getVersion();
-        $version = explode('.', $versionString);
-        
-        if ($version[0] < 9) {
-            $twoLetterIsoCode = $GLOBALS['TSFE']->config['config']['language'];
-        } else {
-            $twoLetterIsoCode = $this->getTwoLetterIsoCodeFromSiteConfig();
-        }
-        return $twoLetterIsoCode;
+        $site = $this->request->getAttribute('site');
+        $languageAspect = GeneralUtility::makeInstance(Context::class)->getAspect('language');
+        $language = $site->getLanguageById($languageAspect->getId());
+
+        return $language->getLocale()->getLanguageCode();
     }
     
     /**
@@ -664,22 +602,26 @@ class SubscribeController extends ActionController
         string $subject,
         string $templateName = 'Mail/Default',
         array $variables = [],
-        array $replyTo = null,
-        array $attachments = []
+        ?array $replyTo = null
     ): bool {
         $templatePaths = new TemplatePaths();
-        
+        $templatePaths->setPartialRootPaths(
+            [GeneralUtility::getFileAbsFileName('EXT:newsletter_subscribe/Resources/Private/Partials/')]
+        );
+
+        // use TYPO3's own mail layout (SystemEmail) instead of the extension's bare templates;
+        // kept opt-in, as enabling it changes the look of mails on existing installations
+        $mailTemplateRootPath = ($this->settings['mailUseTypo3StandardTemplate'] ?? false)
+            ? GeneralUtility::getFileAbsFileName('EXT:newsletter_subscribe/Resources/Private/Templates/MailStandard/')
+            : GeneralUtility::getFileAbsFileName($this->settings['mailTemplateRootPath']);
+
         if (mb_stripos($templateName, 'admin') !== false) {
             // Admin Mail, no translation possible and necessary
-            $templatePaths->setTemplateRootPaths(
-                [GeneralUtility::getFileAbsFileName($this->settings['mailTemplateRootPath'])]
-            );
+            $templatePaths->setTemplateRootPaths([$mailTemplateRootPath]);
         } else {
             // User Mails
             $twoLetterIsoCode = $this->prepareTwoLetterIsoCode();
-            $templatePaths->setTemplateRootPaths(
-                [GeneralUtility::getFileAbsFileName($this->settings['mailTemplateRootPath'] . $twoLetterIsoCode . '/')]
-            );
+            $templatePaths->setTemplateRootPaths([$mailTemplateRootPath . $twoLetterIsoCode . '/']);
         }
         $templatePaths->setLayoutRootPaths([$this->settings['mailLayoutRootPath'] . '/']);
         
