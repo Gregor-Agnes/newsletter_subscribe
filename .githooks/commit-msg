@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Rejects commit messages that look German. See CLAUDE.md for the policy.
+set -euo pipefail
+
+commit_msg_file="$1"
+content="$(grep -v '^#' "$commit_msg_file" || true)"
+
+german_hit=0
+if grep -qP '[äöüÄÖÜß]' <<<"$content"; then
+    german_hit=1
+fi
+
+german_words='und|ist|sind|nicht|eine|einen|einer|eines|für|auf|mit|aus|bei|sich|dass|wird|werden|wurde|wurden|kein|keine|der|die|das|den|dem|des|oder|auch|bitte|über|unter|ohne|wegen|während|bzw|usw|müssen|sollen|können|löst|behebt|entfernt|entferne|fügt|hinzu|ändert|ändere|aktualisiert|anhebung|erm[oö]glicht|vermeidet|verschiebung'
+hits="$(grep -oP "\\b($german_words)\\b" <<<"$content" | wc -l || true)"
+
+if [[ "$german_hit" -eq 1 ]] || [[ "$hits" -ge 2 ]]; then
+    echo "error: commit message looks German." >&2
+    echo "This project requires English-only commit messages (see CLAUDE.md)." >&2
+    echo "Please rewrite it in English and try again." >&2
+    exit 1
+fi
