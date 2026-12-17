@@ -17,6 +17,8 @@ jobs:
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
 
             - name: Check tag
               run: |
@@ -27,6 +29,23 @@ jobs:
             - name: Get version
               id: get-version
               run: echo "version=${GITHUB_REF/refs\/tags\//}" >> "$GITHUB_OUTPUT"
+
+            - name: Generate changelog
+              id: changelog
+              env:
+                  VERSION: ${{ steps.get-version.outputs.version }}
+              run: |
+                  PREVIOUS_TAG=$(git describe --tags --abbrev=0 "${VERSION}^" 2>/dev/null || true)
+                  if [ -n "$PREVIOUS_TAG" ]; then
+                      LOG=$(git log --pretty=format:"- %s" "${PREVIOUS_TAG}..${VERSION}")
+                  else
+                      LOG=$(git log --pretty=format:"- %s" "${VERSION}")
+                  fi
+                  LOG=$(echo "$LOG" | grep -v '^- chore(release): bump version')
+                  delimiter="$(openssl rand -hex 8)"
+                  echo "changelog<<$delimiter" >> "$GITHUB_OUTPUT"
+                  echo "$LOG" >> "$GITHUB_OUTPUT"
+                  echo "$delimiter" >> "$GITHUB_OUTPUT"
 
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
@@ -39,4 +58,13 @@ jobs:
               run: composer global require typo3/tailor --prefer-dist --no-progress --no-suggest
 
             - name: Publish to TER
-              run: php ~/.composer/vendor/bin/tailor ter:publish --comment "New release of ${{ steps.get-version.outputs.version }} - see details, changelog and documentation on ${{ env.REPOSITORY_URL }}" ${{ steps.get-version.outputs.version }}
+              env:
+                  VERSION: ${{ steps.get-version.outputs.version }}
+                  CHANGELOG: ${{ steps.changelog.outputs.changelog }}
+              run: |
+                  COMMENT="Release ${VERSION}
+
+                  ${CHANGELOG}
+
+                  ${REPOSITORY_URL}/releases/tag/${VERSION}"
+                  php ~/.composer/vendor/bin/tailor ter:publish --comment "$COMMENT" "$VERSION"
