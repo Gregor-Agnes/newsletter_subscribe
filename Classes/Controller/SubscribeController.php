@@ -150,6 +150,15 @@ class SubscribeController extends ActionController
     }
 
     /**
+     * @return array<int> storage page(s) configured for the current plugin instance (TypoScript
+     *                     persistence.storagePid, overridable per plugin via FlexForm)
+     */
+    protected function getStoragePageIds(): array
+    {
+        return $this->subscriptionRepository->createQuery()->getQuerySettings()->getStoragePageIds();
+    }
+
+    /**
      * @return bool TRUE if captcha was solved, otherwise false
      */
     protected function hCaptchaValidation(): bool
@@ -263,7 +272,7 @@ class SubscribeController extends ActionController
         }
         
         if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            if ($existing = $this->subscriptionRepository->findOneByEmail($email, false)) {
+            if ($existing = $this->subscriptionRepository->findOneByEmail($email, false, $this->getStoragePageIds())) {
                 /** @var Subscription $existing */
                 // if no hash (e.g. manually added address), create one!
                 if (!$existing->getSubscriptionHash()) {
@@ -358,7 +367,7 @@ class SubscribeController extends ActionController
             return (new ForwardResponse('showForm'))->withArguments(['subscription' => $subscription]);
         }
         // already subscribed
-        if ($existing = $this->subscriptionRepository->findOneByEmail($subscription->getEmail(), false)) {
+        if ($existing = $this->subscriptionRepository->findOneByEmail($subscription->getEmail(), false, $this->getStoragePageIds())) {
             // Abmelden Mail versenden
             /** @var Subscription $existing */
             $subject = $this->settings['newsletterName'];
@@ -391,9 +400,7 @@ class SubscribeController extends ActionController
             }
             $subscription->setCrdate(time());
             $subscription->setSubscriptionHash(hash('sha256', $subscription->getEmail() . $subscription->getCrdate() . random_bytes(32)));
-            $subscription->setPid($this->subscriptionRepository->createQuery()
-                ->getQuerySettings()
-                ->getStoragePageIds()[0]);
+            $subscription->setPid($this->getStoragePageIds()[0]);
             $subscription->setName($subscription->getFirstName() . " " . $subscription->getLastName());
             
             $this->addSalutation($subscription);

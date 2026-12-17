@@ -65,6 +65,26 @@ final class SubscriptionRepositoryTest extends FunctionalTestCase
         self::assertNull($this->subject->findOneByEmail('nobody@example.org', false));
     }
 
+    /**
+     * Regression test for https://github.com/Gregor-Agnes/newsletter_subscribe/issues/106:
+     * the same email address subscribed on two plugins with different storage pages must
+     * not be confused with each other when a $pids restriction is given.
+     */
+    #[Test]
+    public function findOneByEmailWithPidsOnlyMatchesTheGivenStoragePages(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/pages_second_storage_page.csv');
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/tt_address_second_storage_page.csv');
+
+        $onFirstPage = $this->subject->findOneByEmail('confirmed@example.org', false, [1]);
+        self::assertNotNull($onFirstPage);
+        self::assertSame(1, $onFirstPage->getPid());
+
+        $onSecondPage = $this->subject->findOneByEmail('confirmed@example.org', false, [2]);
+        self::assertNotNull($onSecondPage);
+        self::assertSame(2, $onSecondPage->getPid());
+    }
+
     #[Test]
     public function findSubscriptionByUidIgnoresHiddenFlagWhenEnableFieldsNotRespected(): void
     {
